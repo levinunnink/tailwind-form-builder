@@ -338,22 +338,22 @@ export function FieldEditor() {
 
             {field.type === "email" && (
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-foreground">Corporate Domain</label>
+                <label className="block text-sm font-medium text-foreground">Block Domains</label>
                 <input
                   type="text"
-                  value={field.validation.find((v) => v.type === "corporateDomain")?.value as string || ""}
+                  value={field.validation.find((v) => v.type === "blockedDomains")?.value as string || ""}
                   onChange={(e) => {
-                    const value = e.target.value || undefined;
-                    const filtered = field.validation.filter((v) => v.type !== "corporateDomain");
+                    const value = e.target.value;
+                    const filtered = field.validation.filter((v) => v.type !== "blockedDomains");
                     handleChange({
-                      validation: value ? [...filtered, { type: "corporateDomain", value }] : filtered,
+                      validation: value ? [...filtered, { type: "blockedDomains", value }] : filtered,
                     });
                   }}
                   className="w-full px-3 py-2 rounded-md border border-border bg-input text-foreground focus:outline-none focus:ring-2 focus:ring-ring font-mono text-sm"
-                  placeholder="@company.com"
+                  placeholder="gmail.com, yahoo.com, hotmail.com"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Require emails from this domain (e.g., @company.com)
+                  Comma-separated list of domains to block (e.g., gmail.com, yahoo.com)
                 </p>
               </div>
             )}

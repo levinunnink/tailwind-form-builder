@@ -85,13 +85,11 @@ onMounted(() => {
       const maxLength = field.validation.find((v) => v.type === "maxLength");
       const min = field.validation.find((v) => v.type === "min");
       const max = field.validation.find((v) => v.type === "max");
-      const corporateDomain = field.validation.find((v) => v.type === "corporateDomain");
 
       if (minLength) attrs += `\n        minlength="${minLength.value}"`;
       if (maxLength) attrs += `\n        maxlength="${maxLength.value}"`;
       if (min) attrs += `\n        min="${min.value}"`;
       if (max) attrs += `\n        max="${max.value}"`;
-      if (corporateDomain) attrs += `\n        pattern=".*${corporateDomain.value}$"`;
 
       return attrs;
     };
@@ -348,6 +346,24 @@ ${radioOptions}
 
   const fieldsTemplate = fields.map(renderField).join("\n\n");
 
+  // Get email fields with blocked domains for validation
+  const blockedDomainFields = fields.filter(
+    (f) => f.type === "email" && f.validation.some((v) => v.type === "blockedDomains")
+  );
+
+  const blockedDomainsValidation = blockedDomainFields.length > 0 ? `
+  // Validate blocked domains
+  ${blockedDomainFields.map((f) => {
+    const rawValue = f.validation.find((v) => v.type === "blockedDomains")?.value as string || "";
+    const domains = rawValue.split(",").map(d => d.trim()).filter(d => d);
+    return `const ${f.name}BlockedDomains = [${domains.map(d => `'${d}'`).join(', ')}]
+  if (${f.name}.value && ${f.name}BlockedDomains.some(domain => ${f.name}.value.toLowerCase().endsWith('@' + domain.toLowerCase()))) {
+    alert('Email addresses from ${domains.join(', ')} are not allowed.')
+    return
+  }`;
+  }).join('\n  ')}
+` : "";
+
   if (config.submitType === "ajax") {
     return `<script setup>
 import { ref${hasUtmFields ? ", onMounted" : ""} } from 'vue'
@@ -358,6 +374,7 @@ const isLoading = ref(false)
 ${utmOnMounted}
 
 const handleSubmit = async () => {
+${blockedDomainsValidation}
   isLoading.value = true
 
   try {

@@ -45,14 +45,17 @@ export function generateHtml(fields: FormField[], config: FormConfig): string {
       const min = field.validation.find((v) => v.type === "min");
       const max = field.validation.find((v) => v.type === "max");
       const pattern = field.validation.find((v) => v.type === "pattern");
-      const corporateDomain = field.validation.find((v) => v.type === "corporateDomain");
+      const blockedDomains = field.validation.find((v) => v.type === "blockedDomains");
 
       if (minLength) attrs += ` minlength="${minLength.value}"`;
       if (maxLength) attrs += ` maxlength="${maxLength.value}"`;
       if (min) attrs += ` min="${min.value}"`;
       if (max) attrs += ` max="${max.value}"`;
       if (pattern) attrs += ` pattern="${pattern.value}"`;
-      if (corporateDomain) attrs += ` pattern=".*${corporateDomain.value}$"`;
+      if (blockedDomains) {
+        const domains = (blockedDomains.value as string).split(",").map(d => d.trim()).filter(d => d);
+        attrs += ` data-blocked-domains="${domains.join(',')}"`;
+      }
 
       return attrs;
     };
@@ -197,6 +200,11 @@ ${radioOptions}${instructionsHtml}
   const fieldsHtml = fields.map(renderField).join("\n");
   const hasUtmFields = fields.some((f) => f.type === "utm");
 
+  // Get email fields with blocked domains
+  const blockedDomainFields = fields.filter(
+    (f) => f.type === "email" && f.validation.some((v) => v.type === "blockedDomains")
+  );
+
   const utmScript = hasUtmFields ? `
   <script>
     // Populate UTM parameters from URL
@@ -210,6 +218,21 @@ ${radioOptions}${instructionsHtml}
       });
     })();
   </script>` : "";
+
+  // Generate blocked domains validation code
+  const blockedDomainsValidation = blockedDomainFields.length > 0 ? `
+      // Validate blocked domains
+      ${blockedDomainFields.map((f) => {
+        const rawValue = f.validation.find((v) => v.type === "blockedDomains")?.value as string || "";
+        const domains = rawValue.split(",").map(d => d.trim()).filter(d => d);
+        return `const ${f.name}Value = formData.get('${f.name}');
+      const ${f.name}BlockedDomains = [${domains.map(d => `'${d}'`).join(', ')}];
+      if (${f.name}Value && ${f.name}BlockedDomains.some(domain => ${f.name}Value.toLowerCase().endsWith('@' + domain.toLowerCase()))) {
+        alert('Email addresses from ${domains.join(', ')} are not allowed.');
+        return;
+      }`;
+      }).join('\n      ')}
+` : "";
 
   if (config.submitType === "ajax") {
     return `<form id="contact-form" class="space-y-6">
@@ -229,7 +252,7 @@ ${fieldsHtml}
       e.preventDefault();
       const form = e.target;
       const formData = new FormData(form);
-
+${blockedDomainsValidation}
       try {
         const response = await fetch('${config.action}', {
           method: '${config.method}',

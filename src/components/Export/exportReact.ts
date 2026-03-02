@@ -64,13 +64,11 @@ export function generateReact(fields: FormField[], config: FormConfig): string {
       const maxLength = field.validation.find((v) => v.type === "maxLength");
       const min = field.validation.find((v) => v.type === "min");
       const max = field.validation.find((v) => v.type === "max");
-      const corporateDomain = field.validation.find((v) => v.type === "corporateDomain");
 
       if (minLength) attrs += `\n            minLength={${minLength.value}}`;
       if (maxLength) attrs += `\n            maxLength={${maxLength.value}}`;
       if (min) attrs += `\n            min={${min.value}}`;
       if (max) attrs += `\n            max={${max.value}}`;
-      if (corporateDomain) attrs += `\n            pattern=".*${corporateDomain.value}$"`;
 
       return attrs;
     };
@@ -386,6 +384,24 @@ ${radioOptions}
 
   const reactImports = hasUtmFields ? "import { useState, useEffect } from 'react';" : "import { useState } from 'react';";
 
+  // Get email fields with blocked domains for validation
+  const blockedDomainFields = fields.filter(
+    (f) => f.type === "email" && f.validation.some((v) => v.type === "blockedDomains")
+  );
+
+  const blockedDomainsValidation = blockedDomainFields.length > 0 ? `
+    // Validate blocked domains
+    ${blockedDomainFields.map((f) => {
+      const rawValue = f.validation.find((v) => v.type === "blockedDomains")?.value as string || "";
+      const domains = rawValue.split(",").map(d => d.trim()).filter(d => d);
+      return `const ${f.name}BlockedDomains = [${domains.map(d => `'${d}'`).join(', ')}];
+    if (formData.${f.name} && ${f.name}BlockedDomains.some(domain => formData.${f.name}.toLowerCase().endsWith('@' + domain.toLowerCase()))) {
+      alert('Email addresses from ${domains.join(', ')} are not allowed.');
+      return;
+    }`;
+    }).join('\n    ')}
+` : "";
+
   if (config.submitType === "ajax") {
     return `${reactImports}
 
@@ -397,6 +413,7 @@ ${utmUseEffect}
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+${blockedDomainsValidation}
     setIsLoading(true);
 
     try {

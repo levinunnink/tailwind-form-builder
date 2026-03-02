@@ -27,7 +27,7 @@ export type ValidationRuleType =
   | 'max'
   | 'pattern'
   | 'blocklist'
-  | 'corporateDomain'
+  | 'blockedDomains'
   | 'accept';
 
 export interface ValidationRule {

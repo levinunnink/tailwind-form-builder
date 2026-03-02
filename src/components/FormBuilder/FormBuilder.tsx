@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useFormStore } from "@/store/formStore";
 import { FormPreview } from "./FormPreview";
 import { FieldPalette } from "./FieldPalette";
 import { FieldEditor } from "./FieldEditor";
 import { FormSettings } from "./FormSettings";
 import { TemplateSelector } from "./TemplateSelector";
-import { AboutModal } from "./AboutModal";
 import { ExportModal } from "@/components/Export/ExportModal";
 import { Button } from "@/components/ui/Button";
 import { Icons } from "@/components/ui/Icons";
@@ -17,7 +17,6 @@ export function FormBuilder() {
   const [showSettings, setShowSettings] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
-  const [showAbout, setShowAbout] = useState(false);
   const { fields, selectedFieldId, config, selectField } = useFormStore();
 
   return (
@@ -32,16 +31,16 @@ export function FormBuilder() {
         </div>
 
         {/* Floating About Button - Bottom Left */}
-        <button
+        <Link
+          href="/about"
           onClick={(e) => {
             e.stopPropagation();
-            setShowAbout(true);
           }}
           className="fixed bottom-4 left-4 p-2 bg-card border border-border rounded-full shadow-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
           title="About"
         >
           <Image src={"/info.png"} alt="info" width={60} height={60} />
-        </button>
+        </Link>
       </div>
 
       {/* Right Panel - Sidebar */}
@@ -50,10 +49,13 @@ export function FormBuilder() {
         <div className="relative bg-card dark:bg-card border-b border-border">
 
           <div className="p-4 space-y-3">
-          <h1 className="text-2xl text-foreground hidden">
+          <h1 className="text-2xl text-foreground">
             Tailwind Form Builder
           </h1>
-          <p className="text-sm">Build your tailwind forms and export them for HTML, React, and Vue.</p>
+          <h2 className="text-sm">
+            Create beautiful, responsive HTML forms in minutes with our free drag-and-drop form builder.
+            Built for Tailwind CSS, export clean code for HTML, React, or Vue. No signup or login required.
+          </h2>
           <div className="flex flex-row space-x-3 items-center">
             <a
               href="https://github.com/levinunnink/tailwind-form-builder"
@@ -64,13 +66,13 @@ export function FormBuilder() {
               <Icons.GitHub className="w-3.5 h-3.5" />
               Star on GitHub
             </a>
-            <button
-              onClick={() => setShowAbout(true)}
+            <Link
+              href="/about"
               className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <Icons.Info className="w-3.5 h-3.5" />
               Learn more
-            </button>
+            </Link>
           </div>
           </div>
         </div>
@@ -112,9 +114,6 @@ export function FormBuilder() {
 
       {/* Template Selector Modal */}
       {showTemplates && <TemplateSelector onClose={() => setShowTemplates(false)} />}
-
-      {/* About Modal */}
-      {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
     </div>
   );
 }

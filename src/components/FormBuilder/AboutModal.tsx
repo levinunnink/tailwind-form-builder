@@ -67,7 +67,6 @@ export function AboutModal({ onClose }: AboutModalProps) {
               />
             </a>
           </div>
-
         </div>
         <Image src="/about-hero.png" width={700} height={300} alt="Hero" />
       </div>
