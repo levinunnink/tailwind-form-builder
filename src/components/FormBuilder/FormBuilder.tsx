@@ -17,10 +17,11 @@ export function FormBuilder() {
   const [showSettings, setShowSettings] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const { fields, selectedFieldId, config, selectField } = useFormStore();
 
   return (
-    <div className="h-screen bg-background flex overflow-hidden">
+    <div className="h-screen bg-background flex overflow-hidden relative">
       {/* Left Panel - Form Preview */}
       <div
         className={`flex-1 h-screen overflow-y-auto border-r border-border graph-paper-subtle relative ${config.darkMode ? "" : "preview-light-mode"}`}
@@ -30,21 +31,55 @@ export function FormBuilder() {
           <FormPreview />
         </div>
 
+        {/* Mobile Menu Button - Top Right */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setSidebarOpen(true);
+          }}
+          className="lg:hidden fixed top-4 right-4 p-3 bg-card border border-border rounded-lg shadow-lg text-foreground hover:bg-accent transition-colors z-40"
+          title="Open Menu"
+        >
+          <Icons.Menu className="w-6 h-6" />
+        </button>
+
         {/* Floating About Button - Bottom Left */}
         <Link
           href="/about"
           onClick={(e) => {
             e.stopPropagation();
           }}
-          className="fixed bottom-4 left-4 p-2 bg-card border border-border rounded-full shadow-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+          className="fixed bottom-4 left-4 p-2 bg-card border border-border rounded-full shadow-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors z-40"
           title="About"
         >
           <Image src={"/info.png"} alt="info" width={60} height={60} />
         </Link>
       </div>
 
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-black/50 z-40"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Right Panel - Sidebar */}
-      <div className="w-80 bg-card h-screen flex flex-col flex-shrink-0 shadow-[-4px_0_12px_rgba(0,0,0,0.08)]">
+      <div className={`
+        w-80 bg-card h-screen flex flex-col flex-shrink-0 shadow-[-4px_0_12px_rgba(0,0,0,0.08)]
+        lg:relative fixed right-0 top-0 z-50
+        transition-transform duration-300 ease-in-out
+        ${sidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
+      `}>
+        {/* Mobile Close Button */}
+        <button
+          onClick={() => setSidebarOpen(false)}
+          className="lg:hidden absolute top-4 right-4 p-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded z-10"
+          title="Close"
+        >
+          <Icons.X className="w-5 h-5" />
+        </button>
+
         {/* Top - Settings & Templates */}
         <div className="relative bg-card dark:bg-card border-b border-border">
 
