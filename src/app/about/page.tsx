@@ -68,7 +68,7 @@ export default function AboutPage() {
               submissions easy to manage. If you&apos;re building forms for Tailwind, we bet you&apos;ll
               love Sheet Monkey.
             </p>
-            <a href="https://sheetmonkey.io?utm_source=tailwind-form-builder&utm_medium=about" className="inline-block mt-4">
+            <a href="https://sheetmonkey.io?utm_source=tailwind-form-builder&utm_medium=about" className="inline-block mt-4 dark:p-3 dark:rounded-md dark:px-6 dark:bg-white">
               <img
                 src="https://sheetmonkey.io/logo@2x.png"
                 width={140}
